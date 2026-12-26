@@ -336,6 +336,28 @@
 - **阶段 6 复盘与迭代**
   - 跑一周后校准连续天数口径、提醒时间、仪表盘；沉淀 ADR。
 
+### 9.1 第一版落地状态（2026-12-26，"先做出来再迭代"）
+
+飞书 Base：<https://jvey84w6oln.feishu.cn/base/PLLPbOZ7faA5tescb21carH4nFd>
+
+已完成：
+
+- 8 张表全部创建：目标OKR / 习惯定义 / 打卡记录 / 学习任务 / 学习时长记录 / 周月复盘 / 知识笔记 / GitHub产出；含 2 个公式字段（打卡状态等）。
+- 样例数据：3 个习惯、21 条打卡（12-20 至 12-26）、2 个任务、时长记录，供走查；验收后可清空。
+- 视图：打卡记录「今日打卡」已配置 `打卡日期 = Today` 筛选；「打卡日历」已绑定日期字段；学习任务「今日计划」配置 `计划日期 = Today 且 状态 ≠ 已完成`；「任务看板」已按 `状态` 分组。
+- 仪表盘（dashboard `blk5OjcN2kR54h0s`）：打卡记录总数、累计完成打卡（完成=true 指标卡）、各事项打卡次数（柱状图）、任务状态分布（饼图）、本周专注分钟（指标卡）。
+- 自动化 A2 简化版：「每日打卡提醒 21:00」定时流程 `wkf8YnafB0q2g5Dh`，DAILY 21:00 私聊提醒，状态 enabled。
+- 本地工程基线：Conventional Commits 的 commit-msg 钩子（`.githooks/commit-msg`，已设 `core.hooksPath=.githooks`）、`.gitmessage` 模板、`.gitignore`（忽略 `.feishu-state.json` 与密钥文件）。
+- 通道一工作流 `.github/workflows/feishu-notify.yml`：push / PR / Issue 事件组装飞书 interactive 卡片，支持可选签名；YAML 与内嵌 Python 语法均已校验，已本地提交（未推送）。
+
+未完成 / 待用户操作：
+
+1. GitHub 远端：当前集成令牌无建仓权限（`Resource not accessible by integration (createRepository)`），`gh repo create` 失败、无 remote。需用户在 github.com 新建空私有仓库（建议 `personal-learning-workbench`，勿勾选 README/LICENSE）后提供 URL，再执行 `git remote add origin <url> && git push -u origin main`；或提供有 repo 权限的令牌。
+2. 飞书群自定义机器人 webhook：群设置 → 机器人 → 添加「自定义机器人」，复制 webhook；在 GitHub 仓库 Settings → Secrets and variables → Actions 添加 `FEISHU_WEBHOOK_URL`（必需）与 `FEISHU_WEBHOOK_SECRET`（仅当机器人安全设置启用签名校验）。推送后新建一个测试 Issue 即可验证卡片。
+3. 表间关联字段（习惯↔打卡、任务↔时长、OKR 关联）、lookup/汇总、连续天数统计口径、第二个学习分析仪表盘、A1/A3-A7 自动化、周复盘自动生成：留待下一迭代。
+4. 通道二（Actions 直写 GitHub产出表）未开始，需飞书自建应用 App ID/Secret 且应用被加为 Base 协作者。
+5. 样例数据验收后可批量删除。
+
 ---
 
 ## 10. 风险与对策
