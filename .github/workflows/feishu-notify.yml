@@ -1,0 +1,105 @@
+name: feishu-notify
+
+# GitHub 事件 -> 飞书自定义机器人卡片通知（通道一：无需飞书应用审批）
+# 启用前在仓库 Settings -> Secrets and variables -> Actions 配置：
+#   FEISHU_WEBHOOK_URL  飞书群机器人 webhook 完整地址（必需）
+#   FEISHU_WEBHOOK_SECRET  机器人签名校验密钥（可选，安全设置选“签名校验”时配置）
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, closed, reopened]
+  issues:
+    types: [opened, closed, reopened]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send card to Feishu
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          ACTOR: ${{ github.actor }}
+          REF: ${{ github.ref_name }}
+          SHA: ${{ github.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          RUN_ID: ${{ github.run_id }}
+          # 事件相关字段（不同事件可能为空）
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import os, json, time, hmac, hashlib, base64, urllib.request
+
+          url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+          if not url:
+              print("::notice::FEISHU_WEBHOOK_URL 未配置，跳过通知")
+              raise SystemExit(0)
+
+          event = os.environ["EVENT_NAME"]
+          repo = os.environ["REPO"]
+          actor = os.environ["ACTOR"]
+          server = os.environ["SERVER_URL"]
+          run_url = f"{server}/{repo}/actions/runs/{os.environ['RUN_ID']}"
+
+          if event == "push":
+              short_sha = os.environ["SHA"][:7]
+              first_line = (os.environ.get("COMMIT_MSG") or "").strip().splitlines()[0:1]
+              title = f"🚀 提交到 {os.environ['REF']} ({short_sha})"
+              detail = (first_line[0] if first_line else "（无提交信息）")
+              link = f"{server}/{repo}/commit/{os.environ['SHA']}"
+          elif event == "pull_request":
+              num = os.environ.get("PR_NUMBER", "")
+              title = f"🔀 PR #{num} {os.environ.get('PR_TITLE','')}"
+              detail = f"操作人：{actor}"
+              link = os.environ.get("PR_URL") or run_url
+          else:  # issues
+              num = os.environ.get("ISSUE_NUMBER", "")
+              title = f"📝 Issue #{num} {os.environ.get('ISSUE_TITLE','')}"
+              detail = f"操作人：{actor}"
+              link = os.environ.get("ISSUE_URL") or run_url
+
+          card = {
+              "msg_type": "interactive",
+              "card": {
+                  "header": {"template": "blue", "title": {"tag": "plain_text", "content": title[:120]}},
+                  "elements": [
+                      {"tag": "div", "text": {"tag": "lark_md", "content": f"**仓库**：{repo}\n**{detail[:500]}"}},
+                      {"tag": "action", "actions": [
+                          {"tag": "button", "text": {"tag": "plain_text", "content": "查看详情"},
+                           "url": link, "type": "primary"},
+                          {"tag": "button", "text": {"tag": "plain_text", "content": "Actions"},
+                           "url": run_url, "type": "default"}
+                      ]}
+                  ]
+              }
+          }
+
+          secret = os.environ.get("FEISHU_WEBHOOK_SECRET", "").strip()
+          if secret:
+              ts = str(int(time.time()))
+              string_to_sign = f"{ts}\n{secret}"
+              sign = base64.b64encode(
+                  hmac.new(string_to_sign.encode("utf-8"), b"", digestmod=hashlib.sha256).digest()
+              ).decode("utf-8")
+              card["timestamp"] = ts
+              card["sign"] = sign
+
+          req = urllib.request.Request(
+              url, data=json.dumps(card).encode("utf-8"),
+              headers={"Content-Type": "application/json"}, method="POST")
+          with urllib.request.urlopen(req, timeout=15) as resp:
+              body = resp.read().decode("utf-8")
+              print("Feishu response:", body[:300])
+              if '"StatusCode":0' not in body and '"code":0' not in body:
+                  raise SystemExit("飞书 webhook 返回非成功状态")
+          PY
