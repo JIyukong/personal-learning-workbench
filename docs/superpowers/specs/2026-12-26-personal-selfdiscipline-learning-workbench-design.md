@@ -348,12 +348,17 @@
 - 仪表盘（dashboard `blk5OjcN2kR54h0s`）：打卡记录总数、累计完成打卡（完成=true 指标卡）、各事项打卡次数（柱状图）、任务状态分布（饼图）、本周专注分钟（指标卡）。
 - 自动化 A2 简化版：「每日打卡提醒 21:00」定时流程 `wkf8YnafB0q2g5Dh`，DAILY 21:00 私聊提醒，状态 enabled。
 - 本地工程基线：Conventional Commits 的 commit-msg 钩子（`.githooks/commit-msg`，已设 `core.hooksPath=.githooks`）、`.gitmessage` 模板、`.gitignore`（忽略 `.feishu-state.json` 与密钥文件）。
-- 通道一工作流 `.github/workflows/feishu-notify.yml`：push / PR / Issue 事件组装飞书 interactive 卡片，支持可选签名；YAML 与内嵌 Python 语法均已校验，已本地提交（未推送）。
+- 通道一工作流 `.github/workflows/feishu-notify.yml`：push / PR / Issue 事件组装飞书 interactive 卡片，支持可选签名；YAML 与内嵌 Python 语法均已校验，已随 main 推送至 GitHub。
+
+2026-12-26 进展更新：
+
+- GitHub 仓库已由用户创建为 **public**：<https://github.com/JIyukong/personal-learning-workbench>，main 分支已推送并跟踪 origin/main；Actions 首次运行 success，未配置 secret 时按预期打印 notice 并跳过。
+- 飞书通知群已创建：「自律工作台-GitHub通知」`oc_c41cd0c0749851f63c57213f1d0feaec`（<https://applink.feishu.cn/client/chat/open?openChatId=oc_c41cd0c0749851f63c57213f1d0feaec>）。
 
 未完成 / 待用户操作：
 
-1. GitHub 远端：当前集成令牌无建仓权限（`Resource not accessible by integration (createRepository)`），`gh repo create` 失败、无 remote。需用户在 github.com 新建空私有仓库（建议 `personal-learning-workbench`，勿勾选 README/LICENSE）后提供 URL，再执行 `git remote add origin <url> && git push -u origin main`；或提供有 repo 权限的令牌。
-2. 飞书群自定义机器人 webhook：群设置 → 机器人 → 添加「自定义机器人」，复制 webhook；在 GitHub 仓库 Settings → Secrets and variables → Actions 添加 `FEISHU_WEBHOOK_URL`（必需）与 `FEISHU_WEBHOOK_SECRET`（仅当机器人安全设置启用签名校验）。推送后新建一个测试 Issue 即可验证卡片。
+1. ~~GitHub 远端建仓与推送~~ 已完成。注意仓库当前为 **public**，工作流与提交历史公开可见；后续若转为私有可在仓库 Settings → General → Danger Zone 修改。
+2. 飞书自定义机器人 webhook **无开放 API，lark 插件无法代建**，必须在飞书客户端操作：打开上面的通知群 → 右上角设置 → 群机器人 → 添加机器人 → 「自定义机器人」→ 安全设置建议选「签名校验」→ 复制 webhook 地址和签名密钥。由于当前集成令牌无 Actions Secrets 写权限（`actions/secrets/public-key` 返回 403），需用户在 GitHub 仓库 Settings → Secrets and variables → Actions → New repository secret 手动添加 `FEISHU_WEBHOOK_URL`（必需）与 `FEISHU_WEBHOOK_SECRET`（启用签名时）。添加后新建测试 Issue 验证卡片。
 3. 表间关联字段（习惯↔打卡、任务↔时长、OKR 关联）、lookup/汇总、连续天数统计口径、第二个学习分析仪表盘、A1/A3-A7 自动化、周复盘自动生成：留待下一迭代。
 4. 通道二（Actions 直写 GitHub产出表）未开始，需飞书自建应用 App ID/Secret 且应用被加为 Base 协作者。
 5. 样例数据验收后可批量删除。
