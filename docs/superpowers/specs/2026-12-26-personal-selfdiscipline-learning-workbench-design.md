@@ -355,13 +355,18 @@
 - GitHub 仓库已由用户创建为 **public**：<https://github.com/JIyukong/personal-learning-workbench>，main 分支已推送并跟踪 origin/main；Actions 首次运行 success，未配置 secret 时按预期打印 notice 并跳过。
 - 飞书通知群已创建：「自律工作台-GitHub通知」`oc_c41cd0c0749851f63c57213f1d0feaec`（<https://applink.feishu.cn/client/chat/open?openChatId=oc_c41cd0c0749851f63c57213f1d0feaec>）。
 
+2026-12-26 端到端验证：
+
+- 用户已配置飞书自定义机器人 webhook 与 GitHub Actions Secrets（`FEISHU_WEBHOOK_URL` / `FEISHU_WEBHOOK_SECRET`）。
+- Issue close 事件（run 51927563106）与 push 事件（run 51927612704）均成功，飞书返回 `{"StatusCode":0,"code":0,"msg":"success"}`，签名校验通过；群内可收到 interactive 卡片。通道一正式可用。
+
 未完成 / 待用户操作：
 
 1. ~~GitHub 远端建仓与推送~~ 已完成。注意仓库当前为 **public**，工作流与提交历史公开可见；后续若转为私有可在仓库 Settings → General → Danger Zone 修改。
-2. 飞书自定义机器人 webhook **无开放 API，lark 插件无法代建**，必须在飞书客户端操作：打开上面的通知群 → 右上角设置 → 群机器人 → 添加机器人 → 「自定义机器人」→ 安全设置建议选「签名校验」→ 复制 webhook 地址和签名密钥。由于当前集成令牌无 Actions Secrets 写权限（`actions/secrets/public-key` 返回 403），需用户在 GitHub 仓库 Settings → Secrets and variables → Actions → New repository secret 手动添加 `FEISHU_WEBHOOK_URL`（必需）与 `FEISHU_WEBHOOK_SECRET`（启用签名时）。添加后新建测试 Issue 验证卡片。
+2. ~~飞书 webhook + Secrets + 端到端验证~~ 已完成。
 3. 表间关联字段（习惯↔打卡、任务↔时长、OKR 关联）、lookup/汇总、连续天数统计口径、第二个学习分析仪表盘、A1/A3-A7 自动化、周复盘自动生成：留待下一迭代。
 4. 通道二（Actions 直写 GitHub产出表）未开始，需飞书自建应用 App ID/Secret 且应用被加为 Base 协作者。
-5. 样例数据验收后可批量删除。
+5. 样例数据与测试 Issue #1（已关闭）验收后可清理；`.notify-test` 验证文件已删除。
 
 ---
 
