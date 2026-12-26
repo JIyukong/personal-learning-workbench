@@ -1,8 +1,9 @@
 # 个人自律学习工作台 · 设计文档（飞书 + GitHub 原生版）
 
 - 日期：2026-12-26
-- 状态：**待用户评审**（评审通过前不在飞书创建任何资源、不写业务代码）
+- 状态：**执行中**（用户 2026-12-26 批准"先做出来，后面慢慢改"；Base 骨架/样例数据/核心视图与仪表盘已创建）
 - 选定方案：C 完整版（多表 Base + 仪表盘 + GitHub 事件流）
+- 飞书 Base：https://jvey84w6oln.feishu.cn/base/PLLPbOZ7faA5tescb21carH4nFd （坐标存于本地 `.feishu-state.json`，不入库）
 - 平台边界：仅使用 **飞书（多维表格 Base / 自动化 / 机器人 / 云文档）** 与 **GitHub（仓库 / Issues / Projects / Actions）**，不自托管第三方应用。
 
 ---
